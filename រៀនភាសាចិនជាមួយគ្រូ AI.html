@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>រៀនភាសាចិនជាមួយគ្រូ AI</title>
+<meta name="claude:search" content="A Chinese (Mandarin) conversation course for Khmer speakers with an AI teacher. Practice chatting by typing or speaking, study HSK 1 to 4 lessons in order, and review vocabulary with spaced-repetition flashcards. Similar to Duolingo or HelloChinese with a chat tutor.">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Khmer:wght@400;600&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#16302b;--muted:#5d7570;--jade:#0f7a63;--seal:#b3282d;--line:#d3dfdb;--me:#0f7a63;--me-ink:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1c19;--card:#172823;--ink:#e6f0ed;--muted:#8fa8a2;--jade:#3fc0a0;--seal:#e5686c;--line:#27403a;--me:#1f8f76;--me-ink:#fff}}
+:root[data-theme="dark"]{--bg:#0f1c19;--card:#172823;--ink:#e6f0ed;--muted:#8fa8a2;--jade:#3fc0a0;--seal:#e5686c;--line:#27403a;--me:#1f8f76;--me-ink:#fff}
+*{box-sizing:border-box}
+body{margin:0;padding-top:env(safe-area-inset-top,0px);background:var(--bg);color:var(--ink);font-family:"Noto Sans Khmer",system-ui,sans-serif;line-height:1.7;height:100dvh;display:flex;flex-direction:column;max-width:760px;margin-inline:auto}
+header{padding:14px 16px 10px;border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:1.15rem;display:flex;align-items:center;gap:10px}
+.seal{background:var(--seal);color:#fff;font-family:"Noto Serif SC",serif;width:34px;height:34px;display:grid;place-items:center;border-radius:6px;font-size:1.2rem}
+.controls{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+select,button,input{font:inherit;color:inherit}
+select{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.toggle{background:none;border:1px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.toggle[aria-pressed=true]{background:var(--jade);color:#fff;border-color:var(--jade)}
+#chat{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:14px}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.msg.me{align-self:flex-end;background:var(--me);color:var(--me-ink);border-color:var(--me)}
+.zh{font-family:"Noto Serif SC",serif;font-size:1.35rem;font-weight:500;line-height:1.5}
+.py{color:var(--muted);font-size:.95rem}
+.km{margin-top:4px}
+.fix{margin-top:8px;padding:8px 10px;border-left:3px solid var(--seal);background:rgba(179,40,45,.08);font-size:.92rem}
+.tip{margin-top:8px;padding:8px 10px;border-left:3px solid var(--jade);background:rgba(15,122,99,.08);font-size:.92rem}
+.say{border:none;background:none;cursor:pointer;color:var(--jade);padding:0 4px;font-size:1.1rem}
+.hide-py .py,.hide-km .km{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 8px}
+.chips button{white-space:nowrap;border:1px solid var(--line);background:var(--card);border-radius:20px;padding:4px 12px;cursor:pointer}
+form{display:flex;gap:8px;padding:10px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+input{flex:1;border:1px solid var(--line);background:var(--card);border-radius:10px;padding:10px 12px}
+.send{background:var(--jade);color:#fff;border:none;border-radius:10px;padding:0 18px;cursor:pointer}
+.send:disabled{opacity:.5}
+:focus-visible{outline:2px solid var(--jade);outline-offset:2px}
+.dots{color:var(--muted)}
+main{flex:1;display:flex;flex-direction:column;min-height:0}
+#cardView{flex:1;overflow-y:auto;padding:16px;display:none;flex-direction:column;gap:12px}
+.tabs{display:flex;gap:8px;margin-top:10px}
+.tabs button{flex:1;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--jade);color:#fff;border-color:var(--jade)}
+.mic{border:1px solid var(--line);background:var(--card);border-radius:10px;width:46px;cursor:pointer;font-size:1.2rem}
+.mic.on{background:var(--seal);border-color:var(--seal);color:#fff}
+.fc{background:var(--card);border:1px solid var(--line);border-radius:16px;min-height:240px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;cursor:pointer;gap:6px}
+.fc .zh{font-size:2.8rem}
+.fc .hint{color:var(--muted);font-size:.9rem}
+.row{display:flex;gap:10px}
+.row button{flex:1;padding:12px;border-radius:10px;border:none;cursor:pointer;color:#fff;font-weight:600}
+.no{background:var(--seal)}.yes{background:var(--jade)}
+.stat{color:var(--muted);font-size:.92rem;text-align:center}
+.gen{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px;cursor:pointer}
+.lbar{display:none;gap:8px;align-items:center;padding:8px 16px;background:rgba(15,122,99,.1);border-bottom:1px solid var(--line);font-size:.92rem}
+.lbar .send{padding:4px 12px}.lbar .toggle{margin-left:auto;padding:2px 10px}
+#lessonView{flex:1;overflow-y:auto;padding:16px;display:none;flex-direction:column;gap:10px}
+.hsk{margin:10px 0 0;font-size:1rem;display:flex;justify-content:space-between}.hsk span{color:var(--muted);font-weight:400}
+.les{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer}
+.les:disabled{opacity:.5;cursor:not-allowed}
+.sec{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.sec h4{margin:0 0 8px}
+.w{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:baseline;padding:6px 0;border-top:1px solid var(--line)}
+.userbar #logout{display:none!important}
+.userbar{display:none;gap:10px;align-items:center;font-size:.85rem;color:var(--muted);margin-top:6px}
+.userbar button{margin-left:auto;padding:2px 10px}
+#auth{position:fixed;inset:0;background:var(--bg);display:none;place-items:center;z-index:10;padding:20px}
+#auth.on{display:grid}
+#auth .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;width:min(380px,100%);display:flex;flex-direction:column;gap:12px}
+#auth h2{margin:0;font-size:1.2rem}
+#authErr{color:var(--seal);font-size:.9rem;min-height:1.4em}
+.save{border:none;background:none;cursor:pointer;color:var(--muted);font-size:.9rem;padding:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="seal">中</span> រៀនភាសាចិនជាមួយគ្រូ AI</h1>
+  <div class="userbar" id="userbar"><span id="who"></span><span id="stat"></span><button class="toggle" id="logout">ចាកចេញ</button></div>
+  <div class="controls">
+    <select id="level" aria-label="កម្រិត">
+      <option value="beginner">កម្រិតដំបូង (HSK1)</option>
+      <option value="elementary">កម្រិតបឋម (HSK2-3)</option>
+      <option value="intermediate">កម្រិតមធ្យម (HSK4)</option>
+    </select>
+    <select id="topic" aria-label="ប្រធានបទ">
+      <option>ជំរាបសួរ និងណែនាំខ្លួន</option>
+      <option>ទិញអាហារនៅភោជនីយដ្ឋាន</option>
+      <option>ទិញឥវ៉ាន់ និងតថ្លៃ</option>
+      <option>សួរផ្លូវ និងធ្វើដំណើរ</option>
+      <option>ការងារ និងសិក្សា</option>
+      <option>ទៅពេទ្យ</option>
+    </select>
+    <button class="toggle" id="tPy" aria-pressed="true">Pinyin</button>
+    <button class="toggle" id="tKm" aria-pressed="true">ខ្មែរ</button>
+    <button class="toggle" id="reset">ចាប់ផ្តើមថ្មី</button>
+  </div>
+  <div class="tabs" role="tablist">
+    <button id="tabLessons" role="tab" aria-selected="true">📚 មេរៀន</button>
+    <button id="tabChat" role="tab" aria-selected="false">💬 សន្ទនា</button>
+    <button id="tabCards" role="tab" aria-selected="false">🗂️ ប័ណ្ណពាក្យ</button>
+  </div>
+</header>
+<main id="chatView">
+  <div id="lessonBar" class="lbar"></div>
+  <div id="chat" aria-live="polite"></div>
+  <div class="chips" id="chips"></div>
+  <form id="form">
+    <button type="button" class="mic" id="mic" aria-label="និយាយជាភាសាចិន" title="ចុចហើយនិយាយជាភាសាចិន">🎤</button>
+    <input id="input" placeholder="វាយ ឬចុច 🎤 ហើយនិយាយ..." autocomplete="off" required>
+    <button class="send" id="send">ផ្ញើ</button>
+  </form>
+</main>
+<section id="cardView" aria-label="ប័ណ្ណពាក្យ"></section>
+<section id="lessonView" aria-label="មេរៀន"></section>
+
+<div id="auth"><form class="box" id="authForm">
+  <h2>🀄 ចូលគណនីដើម្បីរៀន</h2>
+  <input id="em" type="email" placeholder="Email" autocomplete="email" required>
+  <input id="pw" type="password" placeholder="ពាក្យសម្ងាត់ (យ៉ាងតិច 8 តួ)" autocomplete="current-password" required minlength="8">
+  <div id="authErr" role="alert"></div>
+  <button class="send" style="padding:10px">ចូល</button>
+  <button type="button" class="gen" id="regBtn">បង្កើតគណនីថ្មី</button>
+</form></div>
+<script>
+// ---------- Artifact runtime: replaces the Node/SQLite/Anthropic backend ----------
+const LESSONS = [{"id":"h1-01","level":1,"zh":"你好","km":"ជំរាបសួរ","focus":"greetings and polite phrases (你好, 您好, 再见, 谢谢, 不客气, 对不起)","grammar":"question particle 吗 and basic replies"},{"id":"h1-02","level":1,"zh":"我是…","km":"ណែនាំខ្លួន","focus":"introducing yourself: name, nationality, 我叫, 我是…人","grammar":"是 sentences and 叫"},{"id":"h1-03","level":1,"zh":"数字","km":"លេខ","focus":"numbers 1-100, age, phone numbers","grammar":"几 and 多大, 岁"},{"id":"h1-04","level":1,"zh":"家人","km":"គ្រួសារ","focus":"family members and who is in the family","grammar":"有 / 没有 and 的 for possession"},{"id":"h1-05","level":1,"zh":"时间","km":"ពេលវេលា","focus":"days of the week, dates, telling time","grammar":"time words before the verb"},{"id":"h1-06","level":1,"zh":"吃饭","km":"អាហារ","focus":"food and drinks, ordering a meal","grammar":"想 / 要 + verb or noun"},{"id":"h1-07","level":1,"zh":"买东西","km":"ទិញឥវ៉ាន់","focus":"shopping, prices, bargaining basics","grammar":"多少钱 and measure words 个, 块"},{"id":"h1-08","level":1,"zh":"在哪儿","km":"សួរទីតាំង","focus":"asking where places and things are","grammar":"在 + place, 这儿 / 那儿"},{"id":"h1-09","level":1,"zh":"天气","km":"អាកាសធាតុ","focus":"weather and seasons","grammar":"很 + adjective, 不 negation"},{"id":"h1-10","level":1,"zh":"爱好","km":"ចំណូលចិត្ត","focus":"hobbies and likes","grammar":"喜欢 + verb, 会"},{"id":"h2-01","level":2,"zh":"问路","km":"សួរផ្លូវ","focus":"asking for and giving directions (左, 右, 往, 前面)","grammar":"离 and 从…到"},{"id":"h2-02","level":2,"zh":"交通","km":"ការធ្វើដំណើរ","focus":"taking taxi, bus, train, plane","grammar":"坐 + vehicle, 怎么 + verb"},{"id":"h2-03","level":2,"zh":"看病","km":"ទៅពេទ្យ","focus":"body parts, symptoms, at the doctor","grammar":"了 for a changed state, 请 / 要 for advice"},{"id":"h2-04","level":2,"zh":"过去的事","km":"រឿងអតីតកាល","focus":"talking about what happened","grammar":"了 and 过 for past experience"},{"id":"h2-05","level":2,"zh":"比较","km":"ការប្រៀបធៀប","focus":"comparing people and things","grammar":"比 sentences, 一样, 更"},{"id":"h2-06","level":2,"zh":"正在","km":"កំពុងធ្វើអ្វី","focus":"what people are doing right now","grammar":"正在 / 在 + verb"},{"id":"h2-07","level":2,"zh":"旅行","km":"ទេសចរណ៍","focus":"hotel, booking, sightseeing","grammar":"要 / 想 / 打算 for plans, 还是 in choice questions"},{"id":"h2-08","level":2,"zh":"工作和学习","km":"ការងារ និងការសិក្សា","focus":"jobs, school, daily schedule","grammar":"因为…所以…, 已经"},{"id":"h3-01","level":3,"zh":"生活习惯","km":"ទម្លាប់ប្រចាំថ្ងៃ","focus":"daily routines and habits","grammar":"经常, 先…然后…, 一边…一边…"},{"id":"h3-02","level":3,"zh":"把字句","km":"ប្រយោគ 把","focus":"handling objects at home or in a restaurant","grammar":"把 sentences"},{"id":"h3-03","level":3,"zh":"被字句","km":"ប្រយោគអកម្ម","focus":"describing things that happened to someone or something","grammar":"被 sentences"},{"id":"h3-04","level":3,"zh":"结果补语","km":"ពាក្យបំពេញលទ្ធផល","focus":"results of actions: understood, finished, found","grammar":"resultative complements 完, 懂, 到, 见"},{"id":"h3-05","level":3,"zh":"计划","km":"ផែនការ","focus":"plans, preparations, conditions","grammar":"打算, 准备, 如果…就…"},{"id":"h3-06","level":3,"zh":"变化","km":"ការផ្លាស់ប្តូរ","focus":"describing change and trends","grammar":"越来越, 变得, 虽然…但是…"},{"id":"h3-07","level":3,"zh":"退换货","km":"ដូរ ឬប្រគល់ទំនិញ","focus":"returning items, complaining politely at a shop","grammar":"不但…而且…, 要是…的话"},{"id":"h3-08","level":3,"zh":"健康","km":"សុខភាព","focus":"health, exercise, lifestyle advice","grammar":"应该, 最好, 对…有好处"},{"id":"h4-01","level":4,"zh":"面试","km":"សម្ភាសការងារ","focus":"job interview and work experience","grammar":"对…感兴趣, 以及, 关于"},{"id":"h4-02","level":4,"zh":"文化差异","km":"វប្បធម៌ខុសគ្នា","focus":"cultural differences and customs","grammar":"不过, 其实, 对…来说"},{"id":"h4-03","level":4,"zh":"环境","km":"បរិស្ថាន","focus":"environment and daily eco habits","grammar":"为了, 随着, 通过"},{"id":"h4-04","level":4,"zh":"科技","km":"បច្ចេកវិទ្យា","focus":"technology and apps in everyday life","grammar":"不仅…而且…, 既…又…"},{"id":"h4-05","level":4,"zh":"表达观点","km":"ការបញ្ចេញមតិ","focus":"giving and defending opinions","grammar":"我认为, 至于, 一方面…另一方面…"},{"id":"h4-06","level":4,"zh":"成功与失败","km":"ជោគជ័យ និងបរាជ័យ","focus":"stories about effort, success, failure","grammar":"即使…也…, 尽管…还是…"}];
+const LV = { 1: "beginner", 2: "elementary", 3: "elementary", 4: "intermediate" };
+const LVL = { beginner: "HSK1 (beginner, very short simple sentences)", elementary: "HSK2-3 (elementary)", intermediate: "HSK4 (intermediate)" };
+const rtReady = (async () => {
+  try {
+    const [db, sample, user] = await Promise.all([claude.use("db"), claude.use("sample"), claude.use("user")]);
+    return { db, sample, uid: user ? await user.id() : null };
+  } catch { return { db: null, sample: null, uid: null }; }
+})();
+const hid = zh => { let h = 5381; for (const c of zh) h = ((h * 33) ^ c.codePointAt(0)) >>> 0; return h.toString(36); };
+const sstr = (v, n) => String(v || "").slice(0, n);
+const sitem = w => ({ zh: sstr(w.zh, 60), pinyin: sstr(w.pinyin, 120), km: sstr(w.km, 200) });
+const dayKey = (t = Date.now()) => new Date(t).toISOString().slice(0, 10);
+const fail = (status, message) => Object.assign(new Error(message), { status });
+function toast(t) { document.getElementById("stat").textContent = t; }
+
+async function route(url, method, body) {
+  const { db, sample, uid } = await rtReady;
+  if (!db || !uid) throw fail(500, "សូមបើកទំព័រនេះក្នុង claude.ai (ចូលគណនី) ដើម្បីរក្សាវឌ្ឍនភាព");
+  const P = "data/users/" + uid;
+  const get = async path => { const s = await db.doc(path).get(); return s.exists ? s.data() : null; };
+  const list = async name => (await db.collection(P + "/lists/" + name).get()).docs.map(d => d.data());
+  const profile = async () => ({ level: "beginner", topic: "", messages: 0, streak: 0, lastDay: "", ...(await get(P + "/profile")) });
+  const saveCards = async cs => {
+    for (const c of cs) {
+      if (!c.zh) continue;
+      const ref = db.doc(P + "/lists/cards/" + hid(c.zh));
+      if (!(await ref.get()).exists) await ref.set({ ...sitem(c), box: 0, due: 0 });
+    }
+  };
+  const askClaude = async prompt => {
+    if (!sample) throw fail(500, "មុខងារ AI មិនអាចប្រើបានទេ");
+    try { return await sample.json(prompt, { cache: false }); }
+    catch (e) { throw fail(500, e.code === "not_granted" ? "សូមអនុញ្ញាតឱ្យ Claude ជួយក្នុងទំព័រនេះ" : "AI មានបញ្ហា សូមព្យាយាមម្តងទៀត"); }
+  };
+
+  if (url === "/api/me") {
+    const p = await profile();
+    return { email: "👤", level: p.level, topic: p.topic, messages: p.messages, streak: [dayKey(), dayKey(Date.now() - 864e5)].includes(p.lastDay) ? p.streak : 0 };
+  }
+  if (url === "/api/prefs") {
+    const p = await profile();
+    await db.doc(P + "/profile").set({ ...p, level: Object.keys(LVL).includes(body.level) ? body.level : "beginner", topic: sstr(body.topic, 100) });
+    return { ok: true };
+  }
+  if (url === "/api/cards") {
+    if (method === "GET") return { cards: await list("cards") };
+    if (method === "POST") { await saveCards((body.cards || []).slice(0, 200)); return { ok: true }; }
+    if (method === "PATCH") {
+      await db.doc(P + "/lists/cards/" + hid(String(body.zh))).update({ box: Math.min(Math.max(parseInt(body.box) || 0, 0), 5), due: Number(body.due) || 0 });
+      return { ok: true };
+    }
+  }
+  if (url === "/api/flashcards") {
+    const data = await askClaude(`Create 8 Chinese vocabulary flashcards for Khmer speakers. Level: ${LVL[body.level] || LVL.beginner}. Topic: ${sstr(body.topic, 100)}. Prefer useful short words/phrases. Skip these: ${(body.exclude || []).slice(0, 60).join(", ")}. Respond ONLY with a JSON array (no markdown): [{"zh":"simplified Chinese","pinyin":"pinyin with tone marks","km":"Khmer meaning"}]`);
+    return { cards: (Array.isArray(data) ? data : []).slice(0, 12).map(sitem) };
+  }
+  if (url === "/api/chat") {
+    const lesson = LESSONS.find(l => l.id === body.lessonId);
+    let words = [];
+    if (lesson) { const c = await get(P + "/lists/lc/" + lesson.id); if (c) words = JSON.parse(c.json).words.map(w => w.zh); }
+    const level = lesson ? LV[lesson.level] : body.level;
+    const sys = `You are "老师 Lǎoshī", a friendly Chinese conversation teacher for KHMER speakers.
+Student level: ${LVL[level] || LVL.beginner}. Topic: ${lesson ? lesson.focus : body.topic || "daily life"}.${lesson ? `\nLESSON MODE: "${lesson.zh}" (HSK ${lesson.level}). Grammar focus: ${lesson.grammar}. Guide the student to practice these target words: ${words.join(", ")}. Use only HSK ${lesson.level} vocabulary. If the student drifts off-topic, gently return to the lesson.` : ""}
+Run a natural role-play conversation in Mandarin. Keep your Chinese at the student's level, 1-2 short sentences, and always end with a question to keep the dialogue going.
+If the student writes Khmer, answer their question in Khmer and then steer back to practicing Chinese.
+If the student's Chinese has mistakes, correct them gently.
+Respond ONLY with JSON (no markdown), exactly this shape:
+{"zh":"Chinese reply in simplified characters","pinyin":"pinyin with tone marks","km":"Khmer translation of zh","correction":"if student made a mistake: corrected sentence + short Khmer explanation, else empty string","tip":"one short Khmer tip about a useful word or grammar point from this turn"}`;
+    const convo = (body.messages || []).slice(-20).map(m => {
+      let t = String(m.content).slice(0, 1000);
+      if (m.role === "assistant") { try { t = JSON.parse(t).zh || t; } catch {} }
+      return (m.role === "user" ? "Student: " : "Teacher: ") + t;
+    }).join("\n");
+    let data = await askClaude(sys + "\n\nConversation so far:\n" + convo + "\n\nWrite the teacher's next reply now.");
+    if (!data || typeof data !== "object") data = { zh: String(data || "") };
+    const p = await profile(), today = dayKey(), y = dayKey(Date.now() - 864e5);
+    const streak = p.lastDay === today ? p.streak : p.lastDay === y ? p.streak + 1 : 1;
+    await db.doc(P + "/profile").set({ ...p, messages: p.messages + 1, streak, lastDay: today });
+    let lessonOut;
+    if (lesson) {
+      const lp = { id: lesson.id, turns: 0, completed: false, ...(await get(P + "/lists/lp/" + lesson.id)) };
+      lp.turns += body.opening ? 0 : 1;
+      await db.doc(P + "/lists/lp/" + lesson.id).set(lp);
+      lessonOut = { turns: lp.turns };
+    }
+    return { zh: sstr(data.zh, 300), pinyin: sstr(data.pinyin, 400), km: sstr(data.km, 600), correction: sstr(data.correction, 600), tip: sstr(data.tip, 600), stats: { streak, messages: p.messages + 1 }, lesson: lessonOut };
+  }
+
+  const lp = Object.fromEntries((await list("lp")).map(r => [r.id, r]));
+  const unlocked = l => { const prev = LESSONS[LESSONS.indexOf(l) - 1]; return !prev || prev.level !== l.level || !!lp[prev.id]?.completed; };
+  if (url === "/api/lessons") {
+    return { lessons: LESSONS.map(l => ({ id: l.id, level: l.level, zh: l.zh, km: l.km, turns: lp[l.id]?.turns || 0, completed: !!lp[l.id]?.completed, unlocked: unlocked(l) })) };
+  }
+  const m = url.match(/^\/api\/lessons\/([\w-]+)(\/complete)?$/);
+  const l = m && LESSONS.find(x => x.id === m[1]);
+  if (!l || !unlocked(l)) throw fail(404, "រកមិនឃើញមេរៀន ឬមេរៀនមុនមិនទាន់បញ្ចប់");
+  const cached = await get(P + "/lists/lc/" + l.id);
+  let content = cached ? JSON.parse(cached.json) : null;
+  if (m[2]) {
+    const cur = lp[l.id];
+    if (!cur || cur.turns < 3) throw fail(400, "សូមអនុវត្តជាមួយគ្រូយ៉ាងតិច 3 សារ");
+    await db.doc(P + "/lists/lp/" + l.id).set({ ...cur, completed: true });
+    if (content) await saveCards(content.words);
+    return { ok: true };
+  }
+  if (!content) {
+    const j = await askClaude(`You write HSK ${l.level} lessons for Khmer-speaking learners. Lesson: "${l.zh}" (${l.focus}). Grammar focus: ${l.grammar}.
+Use only vocabulary and grammar suitable for HSK ${l.level}. Respond ONLY with JSON (no markdown):
+{"words":[8 items {"zh","pinyin"(tone marks),"km"(Khmer meaning)}],
+"grammar":{"title":"short Khmer title","explain":"2-3 sentence Khmer explanation","examples":[3 items {"zh","pinyin","km"}]},
+"dialogue":[6 lines {"who":"A" or "B","zh","pinyin","km"}]}`);
+    try {
+      content = {
+        words: j.words.slice(0, 12).map(sitem),
+        grammar: { title: sstr(j.grammar.title, 100), explain: sstr(j.grammar.explain, 600), examples: (j.grammar.examples || []).slice(0, 5).map(sitem) },
+        dialogue: j.dialogue.slice(0, 10).map(x => ({ who: sstr(x.who, 2), ...sitem(x) })),
+      };
+      if (content.words.length < 4 || content.dialogue.length < 2) throw new Error("bad");
+    } catch { throw fail(500, "AI មិនអាចរៀបចំមេរៀនបានទេ សូមព្យាយាមម្តងទៀត"); }
+    await db.doc(P + "/lists/lc/" + l.id).set({ json: JSON.stringify(content) });
+  }
+  return { lesson: { id: l.id, level: l.level, zh: l.zh, km: l.km }, content, turns: lp[l.id]?.turns || 0, completed: !!lp[l.id]?.completed };
+}
+
+const realFetch = window.fetch.bind(window);
+window.fetch = async (url, opt = {}) => {
+  if (typeof url !== "string" || !url.startsWith("/api/")) return realFetch(url, opt);
+  try {
+    const data = await route(url, opt.method || "GET", opt.body ? JSON.parse(opt.body) : {});
+    return { ok: true, status: 200, json: async () => data };
+  } catch (e) { return { ok: false, status: e.status || 500, json: async () => ({ error: e.message }) }; }
+};
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const chat = $("chat"), input = $("input"), send = $("send");
+let history = [];
+
+const esc = s => (s || "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return toast("ឧបករណ៍នេះមិនគាំទ្រសំឡេងទេ");
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = "zh-CN"; u.rate = 0.8;
+  speechSynthesis.speak(u);
+}
+window.speak = speak;
+
+function addMe(text) {
+  const d = document.createElement("div");
+  d.className = "msg me"; d.textContent = text;
+  chat.append(d); chat.scrollTop = chat.scrollHeight;
+}
+function addTeacher(r) {
+  const d = document.createElement("div");
+  d.className = "msg";
+  d.innerHTML = `<div class="zh">${esc(r.zh)} <button class="say" aria-label="ស្តាប់" onclick='speak(${JSON.stringify(r.zh)})'>🔊</button></div>
+    ${r.pinyin ? `<div class="py">${esc(r.pinyin)}</div>` : ""}
+    ${r.km ? `<div class="km">${esc(r.km)}</div>` : ""}
+    ${r.correction ? `<div class="fix"><b>កែ៖</b> ${esc(r.correction)}</div>` : ""}
+    ${r.tip ? `<div class="tip"><b>គន្លឹះ៖</b> ${esc(r.tip)}</div>` : ""}
+    <button class="save">⭐ រក្សាទុកជាប័ណ្ណពាក្យ</button>`;
+  d.querySelector(".save").onclick = e => { addCards([r]); e.target.textContent = "✓ បានរក្សាទុក"; e.target.disabled = true; };
+  chat.append(d); chat.scrollTop = chat.scrollHeight;
+}
+
+async function ask(text, opening) {
+  history.push({ role: "user", content: text });
+  addMe(text);
+  const wait = document.createElement("div");
+  wait.className = "msg dots"; wait.textContent = "គ្រូកំពុងវាយ...";
+  chat.append(wait); chat.scrollTop = chat.scrollHeight;
+  send.disabled = true;
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages: history, level: $("level").value, topic: $("topic").value, lessonId: curLesson ? curLesson.id : undefined, opening })
+    });
+    const data = await res.json();
+    wait.remove();
+    if (res.status === 401) showAuth();
+    if (!res.ok) throw new Error(data.error);
+    const { stats, lesson, ...reply } = data;
+    history.push({ role: "assistant", content: JSON.stringify(reply) });
+    addTeacher(reply);
+    if (lesson && curLesson) { curLesson.turns = lesson.turns; updateBar(); }
+    if (stats) $("stat").textContent = `🔥 ${stats.streak} ថ្ងៃ · 💬 ${stats.messages}`;
+  } catch (e) {
+    wait.textContent = "មានបញ្ហា៖ " + e.message + " សូមព្យាយាមម្តងទៀត។";
+    history.pop();
+  } finally { send.disabled = false; input.focus(); }
+}
+
+function start() {
+  curLesson = null; updateBar();
+  history = []; chat.innerHTML = "";
+  ask("你好！我想练习：" + $("topic").value);
+}
+
+$("form").onsubmit = e => { e.preventDefault(); const t = input.value.trim(); if (t) { input.value = ""; ask(t); } };
+$("reset").onclick = start;
+function onPref() {
+  api("/api/prefs", "PUT", { level: $("level").value, topic: $("topic").value }).catch(() => {});
+  if ($("tabChat").getAttribute("aria-selected") === "true") start(); else renderCards();
+}
+$("topic").onchange = onPref; $("level").onchange = onPref;
+$("tPy").onclick = e => { const p = e.target.getAttribute("aria-pressed") !== "true"; e.target.setAttribute("aria-pressed", p); document.body.classList.toggle("hide-py", !p); };
+$("tKm").onclick = e => { const p = e.target.getAttribute("aria-pressed") !== "true"; e.target.setAttribute("aria-pressed", p); document.body.classList.toggle("hide-km", !p); };
+
+["你好", "谢谢", "多少钱？", "我不明白", "请再说一遍", "អត្ថន័យនេះជាអ្វី?"].forEach(t => {
+  const b = document.createElement("button"); b.textContent = t;
+  b.onclick = () => ask(t); $("chips").append(b);
+});
+
+// ---------- Voice input ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const mic = $("mic");
+if (!SR) { mic.disabled = true; mic.title = "Browser មិនគាំទ្រ (សាកល្បង Chrome ឬ Safari)"; }
+else {
+  const rec = new SR();
+  rec.lang = "zh-CN"; rec.interimResults = true; rec.maxAlternatives = 1;
+  let listening = false, finalText = "";
+  rec.onstart = () => { listening = true; finalText = ""; mic.classList.add("on"); input.placeholder = "កំពុងស្តាប់... និយាយជាភាសាចិន"; };
+  rec.onresult = e => {
+    let t = "";
+    for (const r of e.results) { t += r[0].transcript; if (r.isFinal) finalText = t; }
+    input.value = t;
+  };
+  rec.onerror = e => { input.placeholder = e.error === "not-allowed" ? "សូមអនុញ្ញាតមីក្រូហ្វូន" : "មិនបានស្តាប់ សូមព្យាយាមម្តងទៀត"; };
+  rec.onend = () => {
+    listening = false; mic.classList.remove("on");
+    const t = (finalText || input.value).trim();
+    if (t) { input.value = ""; ask(t); }
+    input.placeholder = "វាយ ឬចុច 🎤 ហើយនិយាយ...";
+  };
+  mic.onclick = () => { if (listening) rec.stop(); else { speechSynthesis.cancel(); try { rec.start(); } catch {} } };
+}
+
+// ---------- Flashcards ----------
+let cards = [];
+const store = { get: () => cards };
+async function api(url, method, body) {
+  const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: body ? JSON.stringify(body) : undefined });
+  const d = await r.json().catch(() => ({}));
+  if (r.status === 401) showAuth();
+  if (!r.ok) throw new Error(d.error || "មានបញ្ហា");
+  return d;
+}
+const DAYS = [0, 1, 2, 4, 8, 16];
+function addCards(list) {
+  const fresh = [];
+  list.forEach(c => { if (c.zh && !cards.some(x => x.zh === c.zh)) fresh.push({ zh: c.zh, pinyin: c.pinyin || "", km: c.km || "", box: 0, due: 0 }); });
+  if (fresh.length) { cards.push(...fresh); api("/api/cards", "POST", { cards: fresh }).catch(() => {}); }
+  return fresh.length;
+}
+let queue = [], flipped = false, msg = "";
+const cv = $("cardView");
+
+function loadQueue() { const now = Date.now(); queue = store.get().filter(c => c.due <= now); flipped = false; }
+function grade(ok) {
+  const cur = queue.shift(), c = cards.find(x => x.zh === cur.zh);
+  if (c) {
+    c.box = ok ? Math.min(c.box + 1, 5) : 0;
+    c.due = ok ? Date.now() + DAYS[c.box] * 86400000 : 0;
+    api("/api/cards", "PATCH", { zh: c.zh, box: c.box, due: c.due }).catch(() => {});
+  }
+  if (!ok) queue.push(cur);
+  flipped = false; renderCards();
+}
+function renderCards() {
+  const total = store.get().length, c = queue[0];
+  let html = `<div class="stat">ប័ណ្ណសរុប ${total} · ត្រូវរំលឹកថ្ងៃនេះ ${queue.length}</div>`;
+  if (c) {
+    html += `<div class="fc" id="fc" tabindex="0" role="button" aria-label="ចុចដើម្បីបង្វិលប័ណ្ណ">
+      <div class="zh">${esc(c.zh)}</div>
+      ${flipped ? `<div class="py">${esc(c.pinyin)}</div><div style="font-size:1.3rem">${esc(c.km)}</div>` : `<div class="hint">ចុចដើម្បីមើលចម្លើយ</div>`}
+      <button class="say" aria-label="ស្តាប់" id="fcSay">🔊</button></div>`;
+    if (flipped) html += `<div class="row"><button class="no" id="no">ភ្លេច</button><button class="yes" id="yes">ចាំបាន</button></div>`;
+  } else {
+    html += `<div class="stat">${total ? "🎉 បានរំលឹករួចសម្រាប់ថ្ងៃនេះ!" : "មិនទាន់មានប័ណ្ណទេ។ បង្កើតដោយ AI ឬចុច ⭐ ក្នុងសន្ទនា។"}</div>`;
+  }
+  html += `<button class="gen" id="gen">✨ ឱ្យ AI បង្កើតពាក្យថ្មី 8 (${esc($("topic").value)})</button><div class="stat">${esc(msg)}</div>`;
+  cv.innerHTML = html;
+  if (c) {
+    const fc = $("fc");
+    fc.onclick = e => { if (e.target.id === "fcSay") return speak(c.zh); flipped = !flipped; renderCards(); };
+    fc.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fc.click(); } };
+    if (flipped) { $("no").onclick = () => grade(false); $("yes").onclick = () => grade(true); }
+  }
+  $("gen").onclick = generate;
+}
+async function generate() {
+  const b = $("gen"); b.disabled = true; b.textContent = "កំពុងបង្កើត...";
+  try {
+    const res = await fetch("/api/flashcards", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ level: $("level").value, topic: $("topic").value, exclude: store.get().map(c => c.zh) })
+    });
+    const data = await res.json();
+    if (res.status === 401) showAuth();
+    if (!res.ok) throw new Error(data.error);
+    msg = `បានបន្ថែម ${addCards(data.cards)} ប័ណ្ណថ្មី`;
+    loadQueue();
+  } catch (e) { msg = "មានបញ្ហា៖ " + e.message; }
+  renderCards();
+}
+function show(tab) {
+  const views = { chat: $("chatView"), cards: cv, lessons: $("lessonView") };
+  for (const k in views) views[k].style.display = k === tab ? "flex" : "none";
+  [["chat", "tabChat"], ["cards", "tabCards"], ["lessons", "tabLessons"]].forEach(([k, id]) => $(id).setAttribute("aria-selected", k === tab));
+  if (tab === "cards") { msg = ""; loadQueue(); renderCards(); }
+  if (tab === "lessons") loadLessons();
+  if (tab === "chat" && !history.length && !curLesson) start();
+}
+$("tabLessons").onclick = () => show("lessons");
+$("tabChat").onclick = () => show("chat");
+$("tabCards").onclick = () => show("cards");
+
+// ---------- HSK lessons ----------
+const lv = $("lessonView"), bar = $("lessonBar");
+let lessonList = [], curLesson = null, lessonMsg = "", sayList = [];
+const say = t => `<button class="say" data-s="${sayList.push(t) - 1}" aria-label="ស្តាប់">🔊</button>`;
+lv.onclick = e => { const b = e.target.closest("[data-s]"); if (b) speak(sayList[b.dataset.s]); };
+
+async function loadLessons() {
+  lv.innerHTML = '<div class="stat">កំពុងផ្ទុក...</div>';
+  try { lessonList = (await api("/api/lessons", "GET")).lessons; renderLessonList(); }
+  catch (e) { lv.innerHTML = `<div class="stat">${esc(e.message)}</div>`; }
+}
+function renderLessonList() {
+  let html = lessonMsg ? `<div class="fix">${esc(lessonMsg)}</div>` : "";
+  lessonMsg = "";
+  html += `<div class="stat">បានបញ្ចប់ ${lessonList.filter(l => l.completed).length}/${lessonList.length} មេរៀន</div>`;
+  for (const n of [1, 2, 3, 4]) {
+    const ls = lessonList.filter(l => l.level === n);
+    html += `<h3 class="hsk">HSK ${n} <span>${ls.filter(l => l.completed).length}/${ls.length}</span></h3>`;
+    ls.forEach(l => {
+      const st = l.completed ? "✅" : !l.unlocked ? "🔒" : l.turns ? `▶ ${Math.min(l.turns, 3)}/3` : "▶";
+      html += `<button class="les" data-id="${l.id}" ${l.unlocked ? "" : "disabled"}><span class="zh">${esc(l.zh)}</span><span>${esc(l.km)}</span><span>${st}</span></button>`;
+    });
+  }
+  lv.innerHTML = html;
+  lv.querySelectorAll(".les").forEach(b => b.onclick = () => openLesson(b.dataset.id));
+}
+async function openLesson(id) {
+  lv.innerHTML = '<div class="stat">AI កំពុងរៀបចំមេរៀន... (លើកដំបូងប្រហែល 10-20 វិនាទី)</div>';
+  try { renderLesson(await api("/api/lessons/" + id, "GET")); }
+  catch (e) { lv.innerHTML = `<div class="stat">${esc(e.message)}</div><button class="gen" id="back">← មេរៀនទាំងអស់</button>`; $("back").onclick = loadLessons; }
+}
+function renderLesson(d) {
+  sayList = [];
+  const c = d.content, L = d.lesson;
+  const row = x => `<div class="w"><span class="zh" style="font-size:1.3rem">${esc(x.zh)}</span><span><span class="py">${esc(x.pinyin)}</span><br>${esc(x.km)}</span>${say(x.zh)}</div>`;
+  lv.innerHTML = `<button class="toggle" id="back">← មេរៀនទាំងអស់</button>
+    <h3 style="margin:0">HSK ${L.level} · <span class="zh">${esc(L.zh)}</span> ${esc(L.km)} ${d.completed ? "✅" : ""}</h3>
+    <div class="sec"><h4>ពាក្យថ្មី</h4>${c.words.map(x => row(x)).join("")}<button class="gen" id="addAll" style="margin-top:8px">➕ ថែមទៅប័ណ្ណពាក្យ</button></div>
+    <div class="sec"><h4>វេយ្យាករណ៍៖ ${esc(c.grammar.title)}</h4><div>${esc(c.grammar.explain)}</div>${c.grammar.examples.map(x => row(x)).join("")}</div>
+    <div class="sec"><h4>សន្ទនាគំរូ</h4>${c.dialogue.map(x => `<div class="w"><b>${esc(x.who)}</b><span><span class="zh" style="font-size:1.15rem">${esc(x.zh)}</span><br><span class="py">${esc(x.pinyin)}</span><br>${esc(x.km)}</span>${say(x.zh)}</div>`).join("")}</div>
+    <button class="send" id="practice" style="padding:12px">💬 អនុវត្តជាមួយគ្រូ AI (${Math.min(d.turns, 3)}/3)</button>`;
+  $("back").onclick = loadLessons;
+  $("addAll").onclick = e => { e.target.textContent = `✓ បានថែម ${addCards(c.words)} ប័ណ្ណថ្មី`; };
+  $("practice").onclick = () => startLessonChat(d);
+}
+function startLessonChat(d) {
+  curLesson = { id: d.lesson.id, zh: d.lesson.zh, km: d.lesson.km, turns: d.turns, completed: d.completed };
+  history = []; chat.innerHTML = ""; updateBar(); show("chat");
+  ask("你好！我们开始练习：" + d.lesson.zh, true);
+}
+function updateBar() {
+  if (!curLesson) { bar.style.display = "none"; return; }
+  const ok = curLesson.turns >= 3;
+  bar.style.display = "flex";
+  bar.innerHTML = `<span>📚 ${esc(curLesson.zh)} · ${esc(curLesson.km)} — ${Math.min(curLesson.turns, 3)}/3</span>
+    ${ok && !curLesson.completed ? '<button class="send" id="finish">✓ បញ្ចប់មេរៀន</button>' : curLesson.completed ? "<span>✅</span>" : ""}
+    <button class="toggle" id="leave">ចេញ</button>`;
+  $("leave").onclick = leaveLesson;
+  if ($("finish")) $("finish").onclick = completeLesson;
+}
+function leaveLesson() { curLesson = null; history = []; chat.innerHTML = ""; updateBar(); show("lessons"); }
+async function completeLesson() {
+  try {
+    await api(`/api/lessons/${curLesson.id}/complete`, "POST");
+    cards = (await api("/api/cards", "GET")).cards;
+    lessonMsg = "🎉 បញ្ចប់មេរៀនហើយ! ពាក្យថ្មីត្រូវបានបន្ថែមទៅប័ណ្ណពាក្យ។";
+    leaveLesson();
+  } catch (e) { toast(e.message); }
+}
+
+// ---------- Auth & server progress ----------
+const authEl = $("auth");
+function showAuth() {}
+async function submitAuth(kind) {
+  $("authErr").textContent = "";
+  try {
+    await api("/api/" + kind, "POST", { email: $("em").value, password: $("pw").value });
+    authEl.classList.remove("on"); $("pw").value = ""; await boot();
+  } catch (e) { $("authErr").textContent = e.message; }
+}
+$("authForm").onsubmit = e => { e.preventDefault(); submitAuth("login"); };
+$("regBtn").onclick = () => { if ($("authForm").reportValidity()) submitAuth("register"); };
+$("logout").onclick = async () => {
+  await api("/api/logout", "POST").catch(() => {});
+  cards = []; history = []; chat.innerHTML = ""; $("userbar").style.display = "none"; curLesson = null; updateBar(); showAuth();
+};
+async function boot() {
+  const me = await api("/api/me", "GET");
+  if (me.level) $("level").value = me.level;
+  if ([...$("topic").options].some(o => o.value === me.topic)) $("topic").value = me.topic;
+  $("who").textContent = me.email;
+  $("stat").textContent = `🔥 ${me.streak} ថ្ងៃ · 💬 ${me.messages}`;
+  $("userbar").style.display = "flex";
+  cards = (await api("/api/cards", "GET")).cards;
+  try { // ផ្ទេរប័ណ្ណចាស់ពី localStorage ទៅ server
+    const old = JSON.parse(localStorage.getItem("cards") || "[]");
+    const fresh = old.filter(o => !cards.some(c => c.zh === o.zh));
+    if (fresh.length) { await api("/api/cards", "POST", { cards: fresh }); cards.push(...fresh); }
+    localStorage.removeItem("cards");
+  } catch {}
+  show("lessons");
+}
+boot().catch(() => show("lessons"));
+</script>
+</body>
+</html>
